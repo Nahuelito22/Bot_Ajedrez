@@ -32,23 +32,16 @@ export default function AIAnalysisSection() {
             if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
 
             const data = await response.json();
-            const botMoves = data.bot_moves || [];
-            
-            // Asignamos probabilidades simuladas basadas en el rango para visualización
-            // El primero tiene mayor "confianza", decayendo logarítmicamente o linealmente.
-            const mappedPredictions = botMoves.slice(0, 5).map((move, index) => {
-                let conf;
-                if (index === 0) conf = 85 + Math.random() * 10; // 85% - 95%
-                else if (index === 1) conf = 40 + Math.random() * 20; // 40% - 60%
-                else if (index === 2) conf = 20 + Math.random() * 15; // 20% - 35%
-                else conf = 5 + Math.random() * 10; // 5% - 15%
-                
-                return {
-                    move,
-                    confidence: conf,
-                    rank: index + 1
-                };
-            });
+            // Probabilidades reales del modelo. Si la API no las envía, se muestran
+            // las jugadas sin porcentaje: nunca se inventa un valor.
+            const ranked = data.predictions?.length
+                ? data.predictions
+                : (data.bot_moves || []).map((move) => ({ move, probability: null }));
+            const mappedPredictions = ranked.slice(0, 5).map(({ move, probability }, index) => ({
+                move,
+                confidence: probability === null ? null : probability * 100,
+                rank: index + 1
+            }));
             
             setPredictions(mappedPredictions);
 
@@ -75,7 +68,7 @@ export default function AIAnalysisSection() {
                 fetchPredictions(newHistory);
                 return true;
             }
-        } catch (e) {
+        } catch {
             return false;
         }
         return false;
@@ -163,7 +156,7 @@ export default function AIAnalysisSection() {
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
                                 <div style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '8px', textAlign: 'center' }}>
-                                    <div style={{ fontSize: '1.5em', fontWeight: 'bold', color: 'var(--accent-color)', marginBottom: '5px' }}>3.48M</div>
+                                    <div style={{ fontSize: '1.5em', fontWeight: 'bold', color: 'var(--accent-color)', marginBottom: '5px' }}>5.33M</div>
                                     <div style={{ fontSize: '0.8em', textTransform: 'uppercase', opacity: 0.7 }}>Parámetros</div>
                                 </div>
                                 <div style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '8px', textAlign: 'center' }}>
@@ -229,7 +222,7 @@ export default function AIAnalysisSection() {
                                                         {pred.move}
                                                     </span>
                                                     <span style={{ fontSize: '0.9em', color: i === 0 ? 'var(--accent-color)' : 'var(--text-color)' }}>
-                                                        {pred.confidence.toFixed(1)}% Confianza
+                                                        {pred.confidence === null ? 'Sin dato' : `${pred.confidence.toFixed(1)}%`}
                                                     </span>
                                                 </div>
                                                 <div style={{ height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', overflow: 'hidden' }}>
@@ -240,7 +233,7 @@ export default function AIAnalysisSection() {
                                                             borderRadius: '4px' 
                                                         }}
                                                         initial={{ width: 0 }}
-                                                        animate={{ width: `${pred.confidence}%` }}
+                                                        animate={{ width: `${pred.confidence ?? 0}%` }}
                                                         transition={{ duration: 0.8, delay: 0.2 + (i * 0.1), ease: "easeOut" }}
                                                     />
                                                 </div>
@@ -258,7 +251,7 @@ export default function AIAnalysisSection() {
                                 <div>
                                     <h4 style={{ margin: '0 0 10px 0' }}>¿Cómo funciona esto?</h4>
                                     <p style={{ fontSize: '0.9em', opacity: 0.8, lineHeight: '1.6', margin: 0 }}>
-                                        Esta simulación no evalúa la posición estática actual. En su lugar, envía la <strong>secuencia completa de movimientos</strong> a nuestro modelo de 3.48M parámetros en Hugging Face. El modelo procesa la secuencia temporal y predice probabilísticamente qué jugadas siguen patrones humanos y estratégicos ganadores.
+                                        Esta simulación no evalúa la posición estática actual. En su lugar, envía la <strong>secuencia completa de movimientos</strong> a nuestro modelo de 5.33M parámetros en Hugging Face. El modelo procesa la secuencia temporal y predice probabilísticamente qué jugadas siguen patrones humanos y estratégicos ganadores.
                                     </p>
                                 </div>
                             </div>
