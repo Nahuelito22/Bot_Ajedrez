@@ -1,12 +1,11 @@
 # Roque Chess V1 - Un Bot de Ajedrez con IA ♟️
 
-**[➡️ JUGAR DEMO EN VIVO ⬅️](https://nahuelito22.github.io/Bot_Ajedrez/docs/)**
+**[➡️ JUGAR DEMO EN VIVO ⬅️](https://roquechess.vercel.app/)**
 
 **Roque Chess** es un bot de ajedrez diseñado para jugar con un estilo "humano", aprendiendo de una base de datos de **1 millón de partidas** de jugadores de alto nivel (2000+ ELO) de la plataforma Lichess.
 
 A diferencia de los motores tradicionales que se basan en el cálculo bruto, este proyecto utiliza una **Red Neuronal Recurrente (LSTM)** para predecir el siguiente movimiento más probable, imitando la intuición y el conocimiento posicional de jugadores experimentados.
 
-![Captura de pantalla del juego](docs/assets/captura_de_pantalla.png) 
 
 
 ---
@@ -26,9 +25,9 @@ Se realizó un análisis exhaustivo del rendimiento del modelo (`modelo_epoch_07
 ### Rendimiento General
 El bot demuestra un conocimiento de nivel experto en las aperturas y una precisión casi perfecta en los finales, pero es tácticamente vulnerable en el medio juego.
 
-![Gráfico de Rendimiento Promedio](docs/assets/grafico_de_rendimiento.png)
+![Gráfico de Rendimiento Promedio](frontend-v2/public/img/grafico_de_rendimiento.png)
 
-1.  **Modelo de IA (`model.py`):** La red neuronal construida con TensorFlow/Keras que constituye el cerebro del bot (3.48M parámetros).
+1.  **Modelo de IA (`model.py`):** La red neuronal construida con TensorFlow/Keras que constituye el cerebro del bot (5.33M parámetros).
 2.  **Backend (`main.py`):** Un servidor web construido con **FastAPI** desplegado en Hugging Face que expone el modelo mediante una API RESTful.
 3.  **Frontend V2 (`frontend-v2`):** Una aplicación de alto rendimiento construida con **React + Vite**, utilizando `Chess.js` para la lógica y `react-chessboard` para la visualización, con un sistema de diseño basado en Glassmorphism.
 
@@ -63,8 +62,8 @@ El bot demuestra un conocimiento de nivel experto en las aperturas y una precisi
 
 4.  **Ejecutar los servidores locales:**
     * **Terminal 1 (Backend):** `uvicorn main:app --reload`
-    * **Terminal 2 (Frontend):** `cd docs` y luego `py -m http.server 8001`
-    * Abrí tu navegador en `http://localhost:8001`.
+    * **Terminal 2 (Frontend):** `cd frontend-v2`, `npm install` y luego `npm run dev`
+    * Abrí tu navegador en `http://localhost:5173`.
 
 ---
 
