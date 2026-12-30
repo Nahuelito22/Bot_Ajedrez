@@ -73,7 +73,8 @@ Sirve como referencia, no como benchmark definitivo.
 - [x] **A2.** Arnés de evaluación reutilizable: `src/evaluacion.py` (30/12/2026).
 - [x] **A3.** Pérdida de centipeones y Elo corregidos en `00_linea_base_v1.ipynb`: 73 cp por
       jugada y Elo menor a ~750 en la escala de Stockfish. Gráficos de README y web reemplazados.
-- [ ] **A4.** Entorno PyTorch con GPU y benchmark de velocidad en la RTX 3060 Ti.
+- [x] **A4.** Entorno `.venv-train` (PyTorch 2.11, CUDA 12.8) y `scripts/benchmark_gpu.py`
+      (30/12/2026). Resultados en la sección 5.
 
 ### Épica B. Datos: de 1M a 10M
 - [ ] **B1.** Pipeline desde Lichess: filtros de ritmo, Elo, duración y abandono.
@@ -86,6 +87,8 @@ Sirve como referencia, no como benchmark definitivo.
 - [ ] **C1. LSTM v2.** La raíz del proyecto, bien entrenada. Es la vara a superar.
 - [ ] **C2. Mini-GPT de ajedrez.** Transformer causal sobre la secuencia de jugadas.
 - [ ] **C3. Transformer de tablero.** Ve las 64 casillas; predice jugada y resultado.
+- [ ] **C3b. Híbrido.** Mini-GPT que en cada jugada recibe también el tablero comprimido.
+      Hipótesis: entiende la posición casi como C3, a un costo cercano al de C2.
 - [ ] **C4.** Condicionar por Elo: un modelo, muchos niveles.
 - [ ] **C5.** Curva de escala 1M → 3M → 10M con el ganador.
 
@@ -97,8 +100,7 @@ Sirve como referencia, no como benchmark definitivo.
 - [ ] **D4.** Estilos: ajuste fino para un Roque agresivo, posicional, etc.
 
 ### Épica E. Producto y UX/UI
-- [~] **E1.** Probabilidades reales en la API y en la web. Código listo; falta desplegar la
-      API en Hugging Face (el token local es de solo lectura). Mientras tanto la web muestra "Sin dato".
+- [x] **E1.** Probabilidades reales en la API y en la web. API desplegada en Hugging Face (30/12/2026).
 - [ ] **E2.** Auditoría visual: escritorio, móvil y accesibilidad.
 - [ ] **E3.** Rediseño con el tablero como protagonista y selector de rival por Elo.
 - [ ] **E4.** "Qué está pensando Roque": jugadas candidatas dibujadas sobre el tablero.
@@ -132,7 +134,20 @@ Sirve como referencia, no como benchmark definitivo.
 | **Colab** | Respaldo. |
 
 La memoria local (8 GB de GPU, 16 GB de RAM) limita el tamaño del modelo y obliga a leer
-los datos desde disco. Los tiempos se estiman después del benchmark A4.
+los datos desde disco. 
+Benchmark en la RTX 3060 Ti (bf16, datos al azar, sin contar lectura de disco):
+
+| Modelo | Parámetros | Época de 1M | Época de 10M |
+|---|---|---|---|
+| LSTM 512×2 | 6,3M | 0,05 h | 0,5 h |
+| Mini-GPT 256×6 | 5,8M | 0,09 h | 0,9 h |
+| Mini-GPT 512×8 | 27,4M | 0,3 h | 3,1 h |
+| Tablero 256×6 | 5,3M | 2,5 h | 24,5 h |
+| Tablero 384×8 | 15,0M | 6,4 h | 63,6 h |
+
+Los de secuencia aprenden todas las jugadas de una partida en una pasada (128 como máximo).
+El de tablero necesita una pasada por posición; se suponen 70 por partida, dato a medir en B5.
+Son costos de cómputo: no dicen cuántas épocas hacen falta ni cuál juega mejor.
 
 ## 6. Referencias
 
