@@ -1,6 +1,7 @@
 # Ignorar entorno virtual
 venv/
 .venv/
+.venv-train/
 # Archivos de compilación de Python
 __pycache__/
 *.pyc
