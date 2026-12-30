@@ -63,7 +63,11 @@ Sirve como referencia, no como benchmark definitivo.
 ## 3. Backlog
 
 ### Épica A. Cimientos (primero)
-- [ ] **A1.** Arreglos rápidos de V1: máscara legal y primera jugada. Repetir el torneo.
+- [x] **A1.** Arreglos rápidos de V1: máscara legal y primera jugada (30/12/2026).
+      0 respuestas con jugadas ilegales en 725 posiciones. Mini torneo de 40 partidas contra
+      Stockfish Skill 0 a 10 ms por jugada: antes 0G-5T-35P, con 48 jugadas arbitrarias;
+      ahora 0G-3T-37P, con ninguna. Diferencia dentro del ruido: **no mejora la fuerza**.
+      El límite es el modelo. El torneo completo se repite con el arnés A2.
 - [ ] **A2.** Arnés de evaluación reutilizable con las métricas de arriba.
 - [ ] **A3.** Corregir el cálculo de pérdida de centipeones y el Elo.
 - [ ] **A4.** Entorno PyTorch con GPU y benchmark de velocidad en la RTX 3060 Ti.
@@ -90,12 +94,13 @@ Sirve como referencia, no como benchmark definitivo.
 - [ ] **D4.** Estilos: ajuste fino para un Roque agresivo, posicional, etc.
 
 ### Épica E. Producto y UX/UI
-- [ ] **E1.** Probabilidades reales en la API y en la web.
+- [~] **E1.** Probabilidades reales en la API y en la web. Código listo; falta desplegar la
+      API en Hugging Face. Mientras tanto la web muestra "Sin dato".
 - [ ] **E2.** Auditoría visual: escritorio, móvil y accesibilidad.
 - [ ] **E3.** Rediseño con el tablero como protagonista y selector de rival por Elo.
 - [ ] **E4.** "Qué está pensando Roque": jugadas candidatas dibujadas sobre el tablero.
 - [ ] **E5.** Análisis posterior: dónde jugaste distinto a alguien de tu nivel.
-- [~] **E6.** Actualizar README (enlaces corregidos) y ficha técnica de la web.
+- [~] **E6.** Actualizar README (enlaces corregidos) y ficha técnica de la web (parámetros corregidos).
 
 ### Épica F. Didáctica
 - [ ] **F1.** Serie de notebooks numerados, uno por experimento.
@@ -139,4 +144,5 @@ Sus porcentajes no son comparables con los de V1: usan otros conjuntos de prueba
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
-| | | |
+| 30/12/2026 | La primera jugada se sortea entre e4, d4, Nf3 y c4 | V1 no la aprendió; V2 sí debe aprenderla |
+| 30/12/2026 | No seguir parchando V1 para ganar fuerza | A1 mostró que el límite es el modelo |
