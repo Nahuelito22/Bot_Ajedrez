@@ -1,13 +1,19 @@
 # main.py (Versión Final Definitiva con Top-10 Predicciones)
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import uvicorn
 import tensorflow as tf
-import numpy as np
 import pickle
 import os
 from fastapi.middleware.cors import CORSMiddleware
+
+from src.prediccion import (
+    HistorialInvalido,
+    elegir_apertura,
+    jugadas_legales_ordenadas,
+    reconstruir_tablero,
+)
 
 # --- 1. Carga del Modelo y Tokenizador ---
 print("Cargando modelo y tokenizador...")
@@ -26,30 +32,29 @@ print("✅ Modelo y tokenizador cargados correctamente.")
 class MoveRequest(BaseModel):
     moves: list[str]
 
+class Prediction(BaseModel):
+    move: str
+    probability: float
+
 class MoveResponse(BaseModel):
-    # La respuesta es una lista de jugadas
+    # Jugadas legales, de mejor a peor
     bot_moves: list[str]
+    # Las mismas jugadas con su probabilidad real. Vacía si no las eligió el modelo.
+    predictions: list[Prediction] = []
+    # Probabilidad que el modelo asignó a jugadas legales antes de filtrar
+    legal_mass: float | None = None
+    # "model" o "opening" (primera jugada, que el modelo no aprendió)
+    source: str = "model"
 
 
 # --- 3. Lógica de Predicción ---
-def predecir_siguientes_movimientos(sequence_text, top_k=10):
-    """
-    Toma una secuencia de jugadas y devuelve las K mejores predicciones del modelo.
-    """
-    sequence_num = tokenizer.texts_to_sequences([sequence_text])
+def calcular_probabilidades(historial):
+    """Devuelve la salida softmax del modelo para un historial en SAN."""
+    sequence_num = tokenizer.texts_to_sequences([historial])
     sequence_padded = tf.keras.preprocessing.sequence.pad_sequences(
         sequence_num, maxlen=MAX_SEQUENCE_LENGTH, padding='post'
     )
-    # [0] para acceder al primer (y único) resultado del lote
-    prediction = model.predict(sequence_padded, verbose=0)[0]
-    
-    # Obtenemos los índices de las K mejores predicciones
-    top_indices = np.argsort(prediction)[-top_k:][::-1]
-    
-    # Convertimos los índices a jugadas en texto
-    predicted_moves = [tokenizer.index_word.get(i, "[DESCONOCIDO]") for i in top_indices]
-    
-    return predicted_moves
+    return model.predict(sequence_padded, verbose=0)[0]
 
 
 # --- 4. Inicialización de la App y Configuración de CORS ---
@@ -58,6 +63,9 @@ app = FastAPI()
 origins = [
     "http://localhost:8001",
     "http://127.0.0.1:8001",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://roquechess.vercel.app",
 ]
 
 app.add_middleware(
@@ -76,15 +84,25 @@ def read_root():
 
 @app.post("/predict_move", response_model=MoveResponse)
 def predict_move(request: MoveRequest):
-    print(f"Jugadas recibidas: {request.moves}")
-    
-    # Usamos la nueva función para obtener las 10 mejores jugadas
-    jugadas_del_bot = predecir_siguientes_movimientos(request.moves, top_k=10)
-    
-    print(f"El bot propone estas jugadas (en orden): {jugadas_del_bot}")
-    
-    # Devolvemos la lista completa de jugadas
-    return MoveResponse(bot_moves=jugadas_del_bot)
+    try:
+        tablero, historial = reconstruir_tablero(request.moves)
+    except HistorialInvalido as error:
+        raise HTTPException(status_code=422, detail=str(error))
+
+    if not historial:
+        return MoveResponse(bot_moves=elegir_apertura(), source="opening")
+
+    if not any(tablero.legal_moves):
+        return MoveResponse(bot_moves=[])
+
+    jugadas, masa_legal = jugadas_legales_ordenadas(
+        calcular_probabilidades(historial), tokenizer.word_index, tablero, top_k=10
+    )
+    return MoveResponse(
+        bot_moves=[san for san, _ in jugadas],
+        predictions=[Prediction(move=san, probability=p) for san, p in jugadas],
+        legal_mass=masa_legal,
+    )
 
 
 # --- 6. Punto de Entrada para Ejecutar el Servidor ---
