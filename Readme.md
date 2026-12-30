@@ -23,9 +23,9 @@ A diferencia de los motores tradicionales que se basan en el cálculo bruto, est
 Se realizó un análisis exhaustivo del rendimiento del modelo (`modelo_epoch_07.keras`) para determinar su fuerza y estilo de juego.
 
 ### Rendimiento General
-El bot demuestra un conocimiento de nivel experto en las aperturas y una precisión casi perfecta en los finales, pero es tácticamente vulnerable en el medio juego.
+El bot reconoce bien las aperturas, pero pierde el hilo de la posición a medida que avanza la partida, y el medio juego es su punto más débil. Es la línea base que la V2 busca superar ([análisis completo](Notebooks/00_linea_base_v1.ipynb)).
 
-![Gráfico de Rendimiento Promedio](frontend-v2/public/img/grafico_de_rendimiento.png)
+![Predicción de jugadas por etapa de la partida](frontend-v2/public/img/grafico_prediccion_v1.png)
 
 1.  **Modelo de IA (`model.py`):** La red neuronal construida con TensorFlow/Keras que constituye el cerebro del bot (5.33M parámetros).
 2.  **Backend (`main.py`):** Un servidor web construido con **FastAPI** desplegado en Hugging Face que expone el modelo mediante una API RESTful.

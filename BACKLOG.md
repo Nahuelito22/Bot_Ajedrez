@@ -28,14 +28,16 @@ Sirve como referencia, no como benchmark definitivo.
    con el tablero vacío es `O-O`. Ninguna del top 10 es legal y `uci_wrapper.py` juega la
    primera de la lista de legales: `Nh3`.
 2. **Pierde el tablero.** Solo ve las últimas 50 medias jugadas. Pasado ese punto no
-   puede reconstruir la posición, y ahí se desploma la legalidad.
+   puede reconstruir la posición. Pero la caída empieza antes, entre la 20 y la 49:
+   también le cuesta deducir el tablero a partir del texto.
 3. **Las jugadas ilegales no se filtran antes del top 10**, sino después. Si no queda
    ninguna legal, juega una arbitraria.
 4. **Sin validación al entrenar.** El early stopping mira la pérdida de entrenamiento.
    La caída de la época 11 (2,9 % de top-1) puede ser inestabilidad y no sobreajuste:
    no hay curva de validación para distinguirlo.
 5. **El Elo de 1555 no es válido.** Sale de `1500 - pérdida`, con una pérdida promedio
-   de -54,73 cp. Una pérdida negativa indica un error de signo o de perspectiva.
+   de -54,73 cp. Causa: se salteaban las partidas con negras y se evaluaba siempre la
+   posición inicial. El gráfico de precisión, además, comparaba al modelo consigo mismo.
 6. **La web muestra confianzas inventadas** con `Math.random()` (`AIAnalysisSection.jsx`).
 7. **Entrenamiento ineficiente.** Cada partida se expande en una muestra por jugada, con
    padding. Un modelo causal aprende de todas las jugadas en una sola pasada.
@@ -68,8 +70,9 @@ Sirve como referencia, no como benchmark definitivo.
       Stockfish Skill 0 a 10 ms por jugada: antes 0G-5T-35P, con 48 jugadas arbitrarias;
       ahora 0G-3T-37P, con ninguna. Diferencia dentro del ruido: **no mejora la fuerza**.
       El límite es el modelo. El torneo completo se repite con el arnés A2.
-- [ ] **A2.** Arnés de evaluación reutilizable con las métricas de arriba.
-- [ ] **A3.** Corregir el cálculo de pérdida de centipeones y el Elo.
+- [x] **A2.** Arnés de evaluación reutilizable: `src/evaluacion.py` (30/12/2026).
+- [x] **A3.** Pérdida de centipeones y Elo corregidos en `00_linea_base_v1.ipynb`: 73 cp por
+      jugada y Elo menor a ~750 en la escala de Stockfish. Gráficos de README y web reemplazados.
 - [ ] **A4.** Entorno PyTorch con GPU y benchmark de velocidad en la RTX 3060 Ti.
 
 ### Épica B. Datos: de 1M a 10M
@@ -95,7 +98,7 @@ Sirve como referencia, no como benchmark definitivo.
 
 ### Épica E. Producto y UX/UI
 - [~] **E1.** Probabilidades reales en la API y en la web. Código listo; falta desplegar la
-      API en Hugging Face. Mientras tanto la web muestra "Sin dato".
+      API en Hugging Face (el token local es de solo lectura). Mientras tanto la web muestra "Sin dato".
 - [ ] **E2.** Auditoría visual: escritorio, móvil y accesibilidad.
 - [ ] **E3.** Rediseño con el tablero como protagonista y selector de rival por Elo.
 - [ ] **E4.** "Qué está pensando Roque": jugadas candidatas dibujadas sobre el tablero.
