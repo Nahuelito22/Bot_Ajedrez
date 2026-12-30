@@ -28,14 +28,16 @@ Sirve como referencia, no como benchmark definitivo.
    con el tablero vacío es `O-O`. Ninguna del top 10 es legal y `uci_wrapper.py` juega la
    primera de la lista de legales: `Nh3`.
 2. **Pierde el tablero.** Solo ve las últimas 50 medias jugadas. Pasado ese punto no
-   puede reconstruir la posición, y ahí se desploma la legalidad.
+   puede reconstruir la posición. Pero la caída empieza antes, entre la 20 y la 49:
+   también le cuesta deducir el tablero a partir del texto.
 3. **Las jugadas ilegales no se filtran antes del top 10**, sino después. Si no queda
    ninguna legal, juega una arbitraria.
 4. **Sin validación al entrenar.** El early stopping mira la pérdida de entrenamiento.
    La caída de la época 11 (2,9 % de top-1) puede ser inestabilidad y no sobreajuste:
    no hay curva de validación para distinguirlo.
 5. **El Elo de 1555 no es válido.** Sale de `1500 - pérdida`, con una pérdida promedio
-   de -54,73 cp. Una pérdida negativa indica un error de signo o de perspectiva.
+   de -54,73 cp. Causa: se salteaban las partidas con negras y se evaluaba siempre la
+   posición inicial. El gráfico de precisión, además, comparaba al modelo consigo mismo.
 6. **La web muestra confianzas inventadas** con `Math.random()` (`AIAnalysisSection.jsx`).
 7. **Entrenamiento ineficiente.** Cada partida se expande en una muestra por jugada, con
    padding. Un modelo causal aprende de todas las jugadas en una sola pasada.
@@ -68,9 +70,11 @@ Sirve como referencia, no como benchmark definitivo.
       Stockfish Skill 0 a 10 ms por jugada: antes 0G-5T-35P, con 48 jugadas arbitrarias;
       ahora 0G-3T-37P, con ninguna. Diferencia dentro del ruido: **no mejora la fuerza**.
       El límite es el modelo. El torneo completo se repite con el arnés A2.
-- [ ] **A2.** Arnés de evaluación reutilizable con las métricas de arriba.
-- [ ] **A3.** Corregir el cálculo de pérdida de centipeones y el Elo.
-- [ ] **A4.** Entorno PyTorch con GPU y benchmark de velocidad en la RTX 3060 Ti.
+- [x] **A2.** Arnés de evaluación reutilizable: `src/evaluacion.py` (30/12/2026).
+- [x] **A3.** Pérdida de centipeones y Elo corregidos en `00_linea_base_v1.ipynb`: 73 cp por
+      jugada y Elo menor a ~750 en la escala de Stockfish. Gráficos de README y web reemplazados.
+- [x] **A4.** Entorno `.venv-train` (PyTorch 2.11, CUDA 12.8) y `scripts/benchmark_gpu.py`
+      (30/12/2026). Resultados en la sección 5.
 
 ### Épica B. Datos: de 1M a 10M
 - [ ] **B1.** Pipeline desde Lichess: filtros de ritmo, Elo, duración y abandono.
@@ -83,6 +87,8 @@ Sirve como referencia, no como benchmark definitivo.
 - [ ] **C1. LSTM v2.** La raíz del proyecto, bien entrenada. Es la vara a superar.
 - [ ] **C2. Mini-GPT de ajedrez.** Transformer causal sobre la secuencia de jugadas.
 - [ ] **C3. Transformer de tablero.** Ve las 64 casillas; predice jugada y resultado.
+- [ ] **C3b. Híbrido.** Mini-GPT que en cada jugada recibe también el tablero comprimido.
+      Hipótesis: entiende la posición casi como C3, a un costo cercano al de C2.
 - [ ] **C4.** Condicionar por Elo: un modelo, muchos niveles.
 - [ ] **C5.** Curva de escala 1M → 3M → 10M con el ganador.
 
@@ -94,8 +100,7 @@ Sirve como referencia, no como benchmark definitivo.
 - [ ] **D4.** Estilos: ajuste fino para un Roque agresivo, posicional, etc.
 
 ### Épica E. Producto y UX/UI
-- [~] **E1.** Probabilidades reales en la API y en la web. Código listo; falta desplegar la
-      API en Hugging Face. Mientras tanto la web muestra "Sin dato".
+- [x] **E1.** Probabilidades reales en la API y en la web. API desplegada en Hugging Face (30/12/2026).
 - [ ] **E2.** Auditoría visual: escritorio, móvil y accesibilidad.
 - [ ] **E3.** Rediseño con el tablero como protagonista y selector de rival por Elo.
 - [ ] **E4.** "Qué está pensando Roque": jugadas candidatas dibujadas sobre el tablero.
@@ -129,7 +134,20 @@ Sirve como referencia, no como benchmark definitivo.
 | **Colab** | Respaldo. |
 
 La memoria local (8 GB de GPU, 16 GB de RAM) limita el tamaño del modelo y obliga a leer
-los datos desde disco. Los tiempos se estiman después del benchmark A4.
+los datos desde disco. 
+Benchmark en la RTX 3060 Ti (bf16, datos al azar, sin contar lectura de disco):
+
+| Modelo | Parámetros | Época de 1M | Época de 10M |
+|---|---|---|---|
+| LSTM 512×2 | 6,3M | 0,05 h | 0,5 h |
+| Mini-GPT 256×6 | 5,8M | 0,09 h | 0,9 h |
+| Mini-GPT 512×8 | 27,4M | 0,3 h | 3,1 h |
+| Tablero 256×6 | 5,3M | 2,5 h | 24,5 h |
+| Tablero 384×8 | 15,0M | 6,4 h | 63,6 h |
+
+Los de secuencia aprenden todas las jugadas de una partida en una pasada (128 como máximo).
+El de tablero necesita una pasada por posición; se suponen 70 por partida, dato a medir en B5.
+Son costos de cómputo: no dicen cuántas épocas hacen falta ni cuál juega mejor.
 
 ## 6. Referencias
 
